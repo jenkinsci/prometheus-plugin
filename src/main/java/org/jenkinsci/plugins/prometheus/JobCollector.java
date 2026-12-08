@@ -20,7 +20,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class JobCollector extends Collector {
@@ -149,9 +148,7 @@ public class JobCollector extends Collector {
         logUpdatedGauge = factory.createJobCollector(CollectorType.JOB_LOG_UPDATED_GAUGE, labelBaseNameArray);
 
         if (PrometheusConfiguration.get().isPerBuildMetrics()) {
-            labelNameArray = Arrays.copyOf(labelNameArray, labelNameArray.length + 1);
-            labelNameArray[labelNameArray.length - 1] = "number";
-            perBuildMetrics.initCollectors(labelNameArray);
+            perBuildMetrics.initCollectors(JobLabel.getPerBuildLabelNames(labelNameArray));
         }
 
         // The lastBuildMetrics are initialized with the "base" labels
@@ -281,10 +278,7 @@ public class JobCollector extends Collector {
                     summary.calculateMetric(run, labelValueArray);
 
                     if (includePerBuild) {
-                        labelValueArray = Arrays.copyOf(labelValueArray, labelValueArray.length + 1);
-                        labelValueArray[labelValueArray.length - 1] = String.valueOf(run.getNumber());
-
-                        processRun(job, run, labelValueArray, perBuildMetrics);
+                        processRun(job, run, JobLabel.getPerBuildLabelValues(labelValueArray, run), perBuildMetrics);
                     }
                 }
                 buildIndex++;

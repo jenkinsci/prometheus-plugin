@@ -37,6 +37,8 @@ You can find some examples in this documentation [Configuring Plugin](docs/confi
 `COLLECT_DISK_USAGE` Should the plugin collect disk usage information. Set this to false if you are running Jenkins against a cloud-based storage backend, in order to avoid scanning virtually unlimited storage.
 
 
+When per-build metrics are enabled, select **Add build trigger label to per-build metrics** to add a `trigger` label. The first recorded Jenkins build cause determines the value: `user`, `timer`, `scm`, `upstream`, or `other` (including builds without a recorded cause). The label is disabled by default and is skipped if the job attribute or a configured build parameter label already uses `trigger`.
+
 ## Building
 
     mvn clean install
