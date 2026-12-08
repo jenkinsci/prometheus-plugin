@@ -3,10 +3,9 @@
 name: cd
 on:
   workflow_dispatch:
-# Want to do manual releases for now until I'm used to the CD
-#  check_run:
-#    types:
-#      - completed
+  check_run:
+    types:
+      - completed
 
 permissions:
   checks: read
