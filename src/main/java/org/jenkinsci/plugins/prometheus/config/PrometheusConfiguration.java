@@ -53,6 +53,7 @@ public class PrometheusConfiguration extends GlobalConfiguration {
 
     private boolean appendParamLabel = false;
     private boolean appendStatusLabel = false;
+    private boolean appendTriggerLabel;
     private boolean perBuildMetrics = false;
     private long perBuildMetricsMaxAgeInHours = 0L; // 0 means no limit
     private int perBuildMetricsMaxBuilds = 0; // 0 means no limit
@@ -246,6 +247,15 @@ public class PrometheusConfiguration extends GlobalConfiguration {
     @DataBoundSetter
     public void setAppendParamLabel(boolean appendParamLabel) {
         this.appendParamLabel = appendParamLabel;
+    }
+
+    public boolean isAppendTriggerLabel() {
+        return appendTriggerLabel;
+    }
+
+    @DataBoundSetter
+    public void setAppendTriggerLabel(boolean appendTriggerLabel) {
+        this.appendTriggerLabel = appendTriggerLabel;
     }
 
     public boolean isAppendStatusLabel() {

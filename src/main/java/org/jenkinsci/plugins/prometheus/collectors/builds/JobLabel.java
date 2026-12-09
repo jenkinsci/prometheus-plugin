@@ -1,8 +1,11 @@
 package org.jenkinsci.plugins.prometheus.collectors.builds;
 
+import hudson.model.Cause;
 import hudson.model.Job;
 import hudson.model.Result;
 import hudson.model.Run;
+import hudson.triggers.SCMTrigger;
+import hudson.triggers.TimerTrigger;
 import org.apache.commons.lang3.StringUtils;
 import org.jenkinsci.plugins.prometheus.config.PrometheusConfiguration;
 import org.jenkinsci.plugins.prometheus.util.Runs;
@@ -14,6 +17,7 @@ import java.util.stream.Collectors;
  * Static class that defines what labels should be added to a metric.
  */
 public class JobLabel {
+    private static final String TRIGGER_LABEL = "trigger";
     private static final String NOT_AVAILABLE = "NA";
     private static final String UNDEFINED = "UNDEFINED";
 
@@ -100,5 +104,48 @@ public class JobLabel {
             labelValueArray[labelValueArray.length - 1] = paramValue;
         }
         return labelValueArray;
+    }
+
+    public static String[] getPerBuildLabelNames(String[] jobLabelNames) {
+        return appendPerBuildLabels(jobLabelNames, "number", TRIGGER_LABEL, includesTriggerLabel());
+    }
+
+    public static String[] getPerBuildLabelValues(String[] jobLabelValues, Run<?, ?> run) {
+        boolean includeTrigger = includesTriggerLabel();
+        return appendPerBuildLabels(jobLabelValues, String.valueOf(run.getNumber()),
+                includeTrigger ? getTrigger(run) : null, includeTrigger);
+    }
+
+    private static String[] appendPerBuildLabels(String[] jobLabels, String number, String trigger,
+                                                  boolean includeTrigger) {
+        String[] labels = Arrays.copyOf(jobLabels, jobLabels.length + (includeTrigger ? 2 : 1));
+        labels[jobLabels.length] = number;
+        if (includeTrigger) {
+            labels[jobLabels.length + 1] = trigger;
+        }
+        return labels;
+    }
+
+    private static boolean includesTriggerLabel() {
+        PrometheusConfiguration config = PrometheusConfiguration.get();
+        return config.isAppendTriggerLabel()
+                && !TRIGGER_LABEL.equals(config.getJobAttributeName())
+                && Arrays.stream(config.getLabeledBuildParameterNamesAsArray())
+                        .map(String::trim)
+                        .noneMatch(TRIGGER_LABEL::equals);
+    }
+
+    private static String getTrigger(Run<?, ?> run) {
+        var causes = run.getCauses();
+        if (causes.isEmpty()) {
+            return "other";
+        }
+        return switch (causes.getFirst()) {
+            case Cause.UserIdCause ignored -> "user";
+            case TimerTrigger.TimerTriggerCause ignored -> "timer";
+            case SCMTrigger.SCMTriggerCause ignored -> "scm";
+            case Cause.UpstreamCause ignored -> "upstream";
+            default -> "other";
+        };
     }
 }
