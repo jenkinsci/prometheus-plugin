@@ -1,0 +1,8 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core">
+    <div>
+        Reports how many seconds a Pipeline build has been waiting for an agent or executor inside or outside a named stage.
+        Top-level agent waits have an empty stage label. Approval steps and jobs still waiting to start are excluded.
+        The sample disappears on the next metrics collection after Jenkins assigns an executor or cancels the request.
+    </div>
+</j:jelly>
