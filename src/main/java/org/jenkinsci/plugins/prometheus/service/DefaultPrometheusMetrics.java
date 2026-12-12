@@ -17,6 +17,7 @@ import org.jenkinsci.plugins.prometheus.DiskUsageCollector;
 import org.jenkinsci.plugins.prometheus.ExecutorCollector;
 import org.jenkinsci.plugins.prometheus.JenkinsStatusCollector;
 import org.jenkinsci.plugins.prometheus.JobCollector;
+import org.jenkinsci.plugins.prometheus.StageAgentWaitCollector;
 import org.jenkinsci.plugins.prometheus.config.disabledmetrics.FilteredMetricEnumeration;
 import org.jenkinsci.plugins.prometheus.util.JenkinsNodeBuildsSampleBuilder;
 import org.kohsuke.accmod.Restricted;
@@ -80,6 +81,7 @@ public class DefaultPrometheusMetrics implements PrometheusMetrics {
                         instance.registerCollector(new DiskUsageCollector());
                         instance.registerCollector(new ExecutorCollector());
                         instance.registerCollector(new JobCollector());
+                        instance.registerCollector(new StageAgentWaitCollector());
                         instance.registerCollector(new CodeCoverageCollector());
                         // other collectors from other plugins
                         ExtensionList.lookup(Collector.class).forEach(instance::registerCollector);

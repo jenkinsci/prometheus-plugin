@@ -54,6 +54,7 @@ public class PrometheusConfiguration extends GlobalConfiguration {
     private boolean appendParamLabel = false;
     private boolean appendStatusLabel = false;
     private boolean appendTriggerLabel;
+    private boolean collectStageAgentWait;
     private boolean perBuildMetrics = false;
 
 
@@ -254,6 +255,15 @@ public class PrometheusConfiguration extends GlobalConfiguration {
     @DataBoundSetter
     public void setAppendTriggerLabel(boolean appendTriggerLabel) {
         this.appendTriggerLabel = appendTriggerLabel;
+    }
+
+    public boolean isCollectStageAgentWait() {
+        return collectStageAgentWait;
+    }
+
+    @DataBoundSetter
+    public void setCollectStageAgentWait(boolean collectStageAgentWait) {
+        this.collectStageAgentWait = collectStageAgentWait;
     }
 
     public boolean isAppendStatusLabel() {
