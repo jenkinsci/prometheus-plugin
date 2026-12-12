@@ -39,7 +39,7 @@ You can find some examples in this documentation [Configuring Plugin](docs/confi
 
 When per-build metrics are enabled, select **Add build trigger label to per-build metrics** to add a `trigger` label. The first recorded Jenkins build cause determines the value: `user`, `timer`, `scm`, `upstream`, or `other` (including builds without a recorded cause). The label is disabled by default and is skipped if the job attribute or a configured build parameter label already uses `trigger`.
 
-Enable **Collect Pipeline stage agent wait metrics** to expose `default_jenkins_builds_stage_agent_wait_seconds` for Pipeline stages currently queued for an agent or executor. The gauge uses job, build number, and stage labels and reports the longest active wait for that combination. The sample disappears on the next collection after the wait ends. Queued builds that have yet to enter a stage and approval steps are outside this metric. Waits shorter than the collection interval may be missed.
+Enable **Collect Pipeline stage agent wait metrics** to expose `default_jenkins_builds_stage_agent_wait_seconds` for Pipeline builds currently queued for an agent or executor. The gauge uses job, build number, and stage labels and reports the longest active wait for that combination. The sample disappears on the next collection after the wait ends. A top-level agent wait has an empty `stage` value. The metric covers executor requests from running Pipelines and excludes approval steps and jobs still waiting to start. Waits shorter than the collection interval may be missed.
 
 ## Building
 

@@ -42,9 +42,10 @@ public class StageAgentWaitCollector extends Collector {
                 continue;
             }
             try {
-                String stage = findStage(task.getNode());
-                if (stage != null) {
-                    List<String> labels = List.of(run.getParent().getFullName(), Integer.toString(run.getNumber()), stage);
+                FlowNode node = task.getNode();
+                if (node != null) {
+                    List<String> labels = List.of(run.getParent().getFullName(), Integer.toString(run.getNumber()),
+                            findStage(node));
                     waits.merge(labels, Math.max(0L, now - item.getInQueueSince()), Math::max);
                 }
             } catch (IOException e) {
@@ -62,7 +63,7 @@ public class StageAgentWaitCollector extends Collector {
                 .namespace(config.getDefaultNamespace())
                 .subsystem("jenkins_builds")
                 .name("stage_agent_wait_seconds")
-                .help("Time a Pipeline build stage has been queued for an agent or executor in seconds.")
+                .help("Time a Pipeline build has been queued for an agent or executor in seconds.")
                 .labelNames("jenkins_job", "number", "stage")
                 .create();
         waits.forEach((labels, millis) -> gauge.labels(labels.toArray(new String[0])).set(millis / 1000.0));
@@ -70,15 +71,12 @@ public class StageAgentWaitCollector extends Collector {
     }
 
     private static String findStage(FlowNode node) {
-        if (node == null) {
-            return null;
-        }
         for (FlowNode block : node.getEnclosingBlocks()) {
             LabelAction label = block.getPersistentAction(LabelAction.class);
             if (label != null && !(label instanceof ThreadNameAction)) {
                 return label.getDisplayName();
             }
         }
-        return null;
+        return "";
     }
 }
