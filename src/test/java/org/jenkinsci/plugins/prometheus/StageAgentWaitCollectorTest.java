@@ -8,7 +8,8 @@ import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition;
 import org.jenkinsci.plugins.workflow.job.WorkflowJob;
 import org.jenkinsci.plugins.workflow.job.WorkflowRun;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
@@ -29,11 +30,14 @@ class StageAgentWaitCollectorTest {
         this.jenkins = jenkins;
     }
 
-    @Test
-    void exportsAnOptInSampleOnlyWhileTheStageWaitsForAnAgent() throws Exception {
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "stage('Deploy') { node('deploy-agent') { } } | Deploy",
+            "node('deploy-agent') { } | ''"
+    })
+    void exportsAnOptInSampleOnlyWhileTheBuildWaitsForAnAgent(String script, String stage) throws Exception {
         WorkflowJob job = jenkins.createProject(WorkflowJob.class, "agent-wait");
-        job.setDefinition(new CpsFlowDefinition(
-                "stage('Deploy') { node('deploy-agent') { } }", true));
+        job.setDefinition(new CpsFlowDefinition(script, true));
         WorkflowRun run = job.scheduleBuild2(0).waitForStart();
 
         StageAgentWaitCollector collector = new StageAgentWaitCollector();
@@ -44,7 +48,7 @@ class StageAgentWaitCollectorTest {
         assertNotNull(waiting);
         assertEquals("default_jenkins_builds_stage_agent_wait_seconds", waiting.name);
         assertEquals(List.of("jenkins_job", "number", "stage"), waiting.labelNames);
-        assertEquals(List.of("agent-wait", "1", "Deploy"), waiting.labelValues);
+        assertEquals(List.of("agent-wait", "1", stage), waiting.labelValues);
         assertTrue(waiting.value > 0);
 
         PrometheusConfiguration.get().setCollectStageAgentWait(false);
